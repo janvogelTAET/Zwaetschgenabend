@@ -1,8 +1,13 @@
 \documentclass[a4paper,11pt]{article}
+% latexmk/VS Code bauen vom Repo-Root aus: \input soll auch hier suchen
+\makeatletter
+\def\input@path{{./}{Fragenkatalog/}}
+\makeatother
 \input{praeambel}
 
 \newif\ifloesung
-\loesungtrue
+% fragenheft.tex setzt \ohneloesung und baut so die Version ohne Lösungen
+\ifdefined\ohneloesung\loesungfalse\else\loesungtrue\fi
 
 \newcommand{\loesung}[1]{%
   \ifloesung\par\smallskip{\color{zwetschge}\textit{Lösung: #1}}\par\medskip\fi}
@@ -23,6 +28,9 @@
   #2
   \loesung{#3}}
 
+% Codeschnipsel in Fragen (kein "?" darin, sonst endet der Fragetext von \mc)
+\newcommand{\code}[1]{\par\smallskip{\leftskip=1.5em\ttfamily\noindent #1\par}\smallskip\noindent\ignorespaces}
+
 \newcommand{\runde}[1]{\newpage\section*{#1}\addcontentsline{toc}{section}{#1}}
 
 \begin{document}
@@ -30,154 +38,198 @@
 \begin{center}
   {\LARGE\bfseries Zwätschgenabend -- Fragenkatalog}\\[0.4em]
   {\large HSLU Elektrotechnik}\\[0.8em]
-  \textit{Zuerst wissen. Später nur noch verdächtig gut raten.}
+  \textit{Pubquiz, 3. Dezember 2026, iHomeLab}
 \end{center}
 
 \noindent
-\textbf{Spielidee:} Die ersten beiden Runden sind noch fachlich vertretbar.
-Danach wird es zunehmend wichtig, wer wirklich zuhört, wenn im Labor niemand
-mehr zuhört. Pro Frage ein Punkt, bei offenen Fragen entscheidet die
-Quizleitung über technisch vertretbare Kreativität.
+\textbf{Ablauf:} Das Quiz hat fünf Runden: Strom, Spannung und Bauteile, Signale und Systeme, Programmieren und zum Schluss zwei Runden rund ums
+Studium an der HSLU. Jede richtige Antwort gibt einen Punkt, Minuspunkte gibt
+es keine. Bei offenen Fragen entscheidet die Quizleitung.
 
-\runde{1. Noch ganz normale Fachfragen}
+\runde{1. Strom, Spannung, Bauteile}
 
-\mc{1.1 -- Ein ehrlicher Bildschirm}
-Auf dem Oszilloskop füllt genau eine Periode eines Signals vier horizontale
-Kästchen. Die Zeitbasis steht auf $5\,\mathrm{ms/div}$. Welche Frequenz hat das
+\mc{1.1 -- Blick aufs Oszilloskop}
+Eine Periode eines Signals ist auf dem Oszilloskop genau vier Kästchen
+breit. Die Zeitbasis steht auf $5\,\mathrm{ms/div}$. Welche Frequenz hat das
 Signal?
+{$200\,\mathrm{Hz}$}
+{$100\,\mathrm{Hz}$}
 {$25\,\mathrm{Hz}$}
 {$50\,\mathrm{Hz}$}
-{$100\,\mathrm{Hz}$}
-{So präzise misst man nur, wenn jemand zuschaut.}
-{B -- Eine Periode dauert $20\,\mathrm{ms}$, also $50\,\mathrm{Hz}$.}
+{D -- eine Periode dauert $4 \cdot 5\,\mathrm{ms} = 20\,\mathrm{ms}$, also $50\,\mathrm{Hz}$.}
 
-\mc{1.2 -- Der Widerstand als Lebensberatung}
-Warum bekommt eine LED in einer üblichen Schaltung einen Vorwiderstand?
-{Damit sie beim Einschalten nicht sofort sehr persönlich mit dem Netzteil wird.}
-{Damit ihre Farbe mathematisch stabil bleibt.}
-{Damit der Strom begrenzt wird.}
-{Damit man auf dem Schema noch etwas zum Beschriften hat.}
-{C -- und A beschreibt die Konsequenz davon erstaunlich gut.}
+\mc{1.2 -- Farbringe}
+Ein Widerstand hat die Farbringe Braun, Schwarz, Rot. Welchen Wert hat er?
+{$10\,\Omega$}
+{$100\,\Omega$}
+{$1\,\mathrm{k\Omega}$}
+{$10\,\mathrm{k\Omega}$}
+{C -- 1 und 0, mal $10^2$.}
 
-\mc{1.3 -- Leistung ohne Meinung}
-An $12\,\mathrm{V}$ fliesst ein Strom von $2\,\mathrm{A}$. Welche Leistung
-wird umgesetzt?
+\mc{1.3 -- Kurz gerechnet}
+Ein Verbraucher an $12\,\mathrm{V}$ zieht $2\,\mathrm{A}$. Welche Leistung
+nimmt er auf?
 {$6\,\mathrm{W}$}
-{$10\,\mathrm{W}$}
-{$14\,\mathrm{W}$}
+{$12\,\mathrm{W}$}
 {$24\,\mathrm{W}$}
-{D -- $P=U\cdot I$. Das Netzteil darf danach trotzdem kurz warm werden.}
+{$48\,\mathrm{W}$}
+{C -- $P = U \cdot I$.}
 
-\mc{1.4 -- Die höfliche Sicherung}
-Welche Komponente unterbricht den Stromkreis im Fehlerfall am ehesten,
-ohne dabei so zu tun, als sei nichts passiert?
-{Eine Sicherung}
-{Ein Pull-up-Widerstand}
-{Ein Quarz}
-{Ein Student mit einem sehr langen Schraubenzieher}
-{A -- der Schraubenzieher ist keine zugelassene Schutzmassnahme.}
+\mc{1.4 -- Namensgeber}
+Nach wem ist die Einheit der Kapazität benannt?
+{Charles-Augustin de Coulomb}
+{Michael Faraday}
+{Joseph Henry}
+{Alessandro Volta}
+{B -- Farad.}
 
-\mc{1.5 -- Digital, aber nicht magisch}
-Was bedeuten $3{,}3\,\mathrm{V}$ an einem üblichen digitalen Eingang
-\emph{typischerweise}?
-{Logisch 1}
-{Logisch 0}
-{Der Eingang will zuerst ein Datenblatt lesen.}
-{Dass die Schaltung sicher mit $5\,\mathrm{V}$ betrieben werden darf.}
-{A -- mit dem üblichen Hinweis auf Datenblatt, Versorgung und Logikfamilie.}
+\mc{1.5 -- Steckdose}
+Welcher Steckertyp ist in der Schweiz Standard?
+{Typ C }
+{Typ F }
+{Typ G }
+{Typ J}
+{D -- der Typ C passt zwar auch hinein, Standard ist aber Typ J.}
 
-\mc{1.6 -- Der Puffer, den alle kennen}
-Was macht ein Kondensator direkt bei der Versorgung eines ICs besonders
-gern?
-{Er puffert schnelle Spannungseinbrüche und Störungen.}
-{Er übersetzt C nach Python.}
-{Er gibt dem IC emotionale Stabilität.}
-{Er erhöht die Frequenz, weil er klein ist.}
-{A -- deshalb liegt er auch nicht dekorativ neben dem IC.}
+\mc{1.6 -- Der kleine Kondensator}
+Wozu dient ein kleiner Kondensator direkt an den Versorgungspins eines ICs?
+{Er fängt kurze Spannungseinbrüche und Störungen ab.}
+{Er begrenzt den Strom, der ins IC fliesst.}
+{Er schützt das IC vor Verpolung.}
+{Er legt die Taktfrequenz des ICs fest.}
+{A -- Abblock- oder Entkopplungskondensator.}
 
-\mc{1.7 -- Der erste Fehler}
-Eine Schaltung funktioniert nicht. Welche erste Handlung ist am ehesten
-Ingenieurwesen und am wenigsten Wunschdenken?
-{Den Code komplett neu schreiben.}
-{Versorgung, Polarität und offensichtliche Verbindungen messen.}
-{Die Schaltung dreimal aus- und wieder einschalten.}
-{Erklären, dass sie zuhause noch funktioniert hat.}
-{B -- die anderen Varianten sind danach immer noch verfügbar.}
+\mc{1.7 -- Erste Hilfe}
+Eine frisch gelötete Schaltung tut gar nichts. Was misst du sinnvollerweise
+zuerst?
+{Die Taktfrequenz des Mikrocontrollers}
+{Die Versorgungsspannung direkt am IC}
+{Den Isolationswiderstand des Gehäuses}
+{Die Temperatur der Leiterplatte}
+{B}
 
-\offenfrage{1.8 -- Die einzige ehrliche Antwort}
-Nenne eine Messung, die du vor dem Satz \textit{«Das Layout ist schuld»}
-machen würdest.
-{Zum Beispiel Versorgungsspannung, Stromaufnahme, Massebezug, Signal direkt
-an der Quelle oder Lötstellen. Jede sinnvolle Messung zählt.}
+\offenfrage{1.8 -- Drehstrom}
+{Welche Spannung misst man im Schweizer Niederspannungsnetz zwischen zwei
+Aussenleitern?}
+{$400\,\mathrm{V}$ (also $230\,\mathrm{V} \cdot \sqrt{3}$).}
 
-\runde{2. Signale mit Nebenwirkungen}
+\runde{2. Signale und Systeme}
 
-\mc{2.1 -- Faltung, endlich praktisch}
-Was beschreibt die Faltung eines Eingangssignals mit der Impulsantwort
-eines linearen zeitinvarianten Systems?
-{Wie das System auf das Eingangssignal reagiert.}
-{Wie zwei Signale sich im Labor gegenseitig ignorieren.}
-{Eine Methode, Kabel platzsparend zu verlegen.}
-{Den Moment, in dem aus Mathematik Gruppenarbeit wird.}
-{A -- leider exakt die mathematische Version von «das System macht etwas damit».}
+\mc{2.1 -- Faltung}
+Ein lineares zeitinvariantes System ist durch seine Impulsantwort
+beschrieben. Was liefert die Faltung eines Eingangssignals mit dieser
+Impulsantwort?
+{Das punktweise Produkt der beiden Signale}
+{Die Kreuzkorrelation der beiden Signale}
+{Das Ausgangssignal des Systems}
+{Das Spektrum des Eingangssignals}
+{C}
 
-\mc{2.2 -- Der Frequenzgang als Charaktertest}
-Ein Tiefpass dämpft hohe Frequenzen. Was passiert mit einem Rechtecksignal,
-wenn man ihn ernst nimmt?
+\mc{2.2 -- Rechteck durch Tiefpass}
+Ein Rechtecksignal läuft durch einen Tiefpass. Wie verändert sich die
+Kurvenform?
+{Die Frequenz sinkt auf die Grenzfrequenz des Filters.}
+{Die Flanken werden steiler.}
+{Nur der Gleichanteil wird abgeschwächt.}
 {Die Flanken werden runder.}
-{Es wird automatisch ein Sinus mit besserem Selbstwertgefühl.}
-{Die Frequenz verschwindet aus Respekt.}
-{Das Signal beantragt einen Wechsel zu Digital Engineering.}
-{A -- genügend starke Filterung kann es allerdings sehr sinusähnlich machen.}
+{D -- die hohen Oberwellen fehlen. Bei starker Filterung bleibt fast nur noch ein Sinus übrig.}
 
-\mc{2.3 -- Der Lüfter lügt}
-Ein Lüfter wird viel zu langsam abgetastet und scheint auf dem Bildschirm
-rückwärts zu laufen. Wie heisst der Effekt?
+\mc{2.3 -- Rückwärts drehende Räder}
+In einem Film scheinen die Räder eines Autos rückwärts zu drehen, obwohl
+es vorwärts fährt. Wie heisst der Effekt?
 {Doppler-Effekt}
 {Aliasing}
-{Faltung}
-{Der Lüfter hat eine Meinung zum Praktikum.}
-{B -- das Signal tut nur so, als hätte es eine tiefere Frequenz.}
+{Quantisierungsrauschen}
+{Leckeffekt}
+{B -- die Bildrate ist zu tief für die Drehzahl.}
 
-\mc{2.4 -- Nyquist ohne Ausrede}
-Welche minimale Abtastrate braucht ein ideal bandbegrenztes Signal mit einer
-höchsten Frequenz von $8\,\mathrm{kHz}$ mindestens?
-{$4\,\mathrm{kHz}$}
+\mc{2.4 -- Abtasttheorem}
+Ein Signal enthält Frequenzen bis $8\,\mathrm{kHz}$. Wie hoch muss die
+Abtastrate theoretisch mindestens sein?
+{$32\,\mathrm{kHz}$}
 {$8\,\mathrm{kHz}$}
+{$12\,\mathrm{kHz}$}
 {$16\,\mathrm{kHz}$}
-{Eine Rate, die sich dynamisch genug anfühlt.}
-{C -- mindestens das Doppelte der höchsten vorkommenden Frequenz.}
+{D -- mehr als das Doppelte der höchsten Frequenz.}
 
-\mc{2.5 -- Bode im Alltag}
-Was liest man in einem Bode-Diagramm direkt ab?
-{Amplituden- und Phasenverlauf über der Frequenz.}
-{Die Wahrscheinlichkeit, dass das Labor noch offen ist.}
-{Die Anzahl korrekt angeschlossener Masseklemmen.}
-{Die Stimmung einer Rückkopplung.}
-{A -- die Stimmung lässt sich höchstens daraus ableiten.}
+\mc{2.5 -- Audio-CD}
+Mit welcher Abtastrate ist Musik auf einer Audio-CD gespeichert?
+{$44{,}1\,\mathrm{kHz}$}
+{$48\,\mathrm{kHz}$}
+{$22{,}05\,\mathrm{kHz}$}
+{$96\,\mathrm{kHz}$}
+{A}
 
-\mc{2.6 -- Die falsche Sicherheit}
-Ein Frequenzgang sieht in der Simulation wunderschön aus, die Hardware
-schwingt aber. Was ist die beste erste Vermutung?
-{Die Realität hat einen Rechenfehler.}
-{Parasitische Effekte, Bauteiltoleranzen oder Aufbau wurden idealisiert.}
-{Das Oszilloskop will provozieren.}
-{Die Frequenzantwort wurde beleidigt.}
-{B -- echte Bauteile und echte Leiterplatten haben leider Nebenrollen.}
+\mc{2.6 -- Bode-Diagramm}
+Was zeigt ein Bode-Diagramm?
+{Die Sprungantwort über der Zeit}
+{Die Pol- und Nullstellen in der komplexen Ebene}
+{Amplitude und Phase über der Frequenz}
+{Die Impulsantwort über der Zeit}
+{C}
 
-\mc{2.7 -- Filterfrage mit Musik}
-Welche Schaltung lässt langsame Änderungen passieren und dämpft schnelle?
-{Tiefpass}
-{Hochpass}
-{Bandpass}
-{Der Filter im Kaffeeautomaten}
-{A -- ein Tiefpass ist praktisch der Türsteher für schnelle Signale.}
+\mc{2.7 -- Dezibel}
+Um wie viel Dezibel sinkt der Pegel ungefähr, wenn sich die Leistung
+halbiert?
+{$1\,\mathrm{dB}$}
+{$3\,\mathrm{dB}$}
+{$6\,\mathrm{dB}$}
+{$10\,\mathrm{dB}$}
+{B -- $10 \cdot \log_{10}(0{,}5) \approx -3\,\mathrm{dB}$.}
 
-\offenfrage{2.8 -- Faltung in einem Satz}
-Erkläre Faltung so, dass auch ein Mensch mit drei Stunden Schlaf noch
-glaubt, sie verstanden zu haben.
-{Sinngemäss: Man betrachtet, wie sich die Impulsantwort des Systems für jeden
-Zeitpunkt mit dem Eingang überlagert. Gute, verständliche Bilder zählen.}
+\offenfrage{2.8 -- Grenzfrequenz}
+{Ein RC-Tiefpass hat $R = 1\,\mathrm{k\Omega}$ und $C = 1\,\mathrm{\mu F}$.
+Wie gross ist seine Grenzfrequenz ungefähr?}
+{$f_g = \frac{1}{2\pi RC} \approx 159\,\mathrm{Hz}$. Alles zwischen
+$150\,\mathrm{Hz}$ und $170\,\mathrm{Hz}$ zählt.}
+
+\runde{3. Programmieren}
+
+\mc{3.1 -- Ganzzahldivision}
+Gegeben ist dieser Python-Code:
+\code{print(7 // 2)}
+Was wird ausgegeben?
+{\texttt{3.5}}
+{\texttt{3}}
+{\texttt{4}}
+{\texttt{3.0}}
+{B -- \texttt{//} ist in Python die Ganzzahldivision.}
+
+\mc{3.2 -- Division in C}
+Gegeben ist dieser C-Code:
+\code{int a = 5 / 2;\\ printf(\textquotedbl\%d\textquotedbl, a);}
+Was wird ausgegeben?
+{\texttt{2}}
+{\texttt{2.5}}
+{\texttt{3}}
+{Compilerfehler}
+{A -- beide Operanden sind ganzzahlig, der Rest fällt weg.}
+
+\mc{3.3 -- String-Interpolation}
+Gegeben ist dieser C\#-Code:
+\code{int n = 3;\\ Console.WriteLine(\$\textquotedbl n = \{n + 1\}\textquotedbl);}
+Was wird ausgegeben?
+{\texttt{n = \{n + 1\}}}
+{\texttt{n = 31}}
+{\texttt{n = 4}}
+{Compilerfehler}
+{C -- der Ausdruck in den geschweiften Klammern wird ausgewertet.}
+
+\mc{3.4 -- Bitweises UND}
+Gegeben ist dieser C-Code:
+\code{printf(\textquotedbl\%d\textquotedbl, 5 \& 3);}
+Was wird ausgegeben?
+{\texttt{7}}
+{\texttt{6}}
+{\texttt{8}}
+{\texttt{1}}
+{D -- \texttt{101} und \texttt{011} ergibt \texttt{001}.}
+
+\offenfrage{3.5 -- Gleitkomma}
+{Gegeben ist dieser Python-Code:
+\code{print(0.1 + 0.2 == 0.3)}
+Was wird ausgegeben?}
+{\texttt{False} -- \texttt{0.1 + 0.2} ergibt in Gleitkomma \texttt{0.30000000000000004}.}
 
 \input{fragen_insider}
 \end{document}

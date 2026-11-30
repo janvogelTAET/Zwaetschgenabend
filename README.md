@@ -61,7 +61,9 @@ Kontextmenü zu einem Projektwörterbuch hinzugefügt werden.
 
 ## Lösungen ein- und ausblenden
 
-In `Fragenkatalog/fragenkatalog.tex` oben `\loesungtrue` (Version für den Quizmaster) oder `\loesungfalse` (Fragenheft für die Teams) setzen.
+`latexmk` baut beide Versionen: `build/fragenkatalog.pdf` mit Lösungen (für die Quizleitung) und `build/fragenheft.pdf` ohne Lösungen (für die Teams). Die Fragen stehen nur in `fragenkatalog.tex`; `fragenheft.tex` bindet sie ein und blendet die Lösungen aus.
+
+Achtung: Bei `\mc` endet der Fragetext beim ersten `?`. Ein Fragezeichen mitten im Fragetext deshalb als `{?}` schreiben.
 
 ## Neue Fragen
 
