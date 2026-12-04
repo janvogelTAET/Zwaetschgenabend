@@ -17,6 +17,7 @@
     --y2: #e9a03b;
     --y3: #d1495b;
     --doz: #5b2a86;
+    --error: #b3261e;
   }
   * { box-sizing: border-box; }
   body {
@@ -36,25 +37,32 @@
     padding: 8px 14px; border-radius: 10px;
   }
   .ghost:hover { background: rgba(255,255,255,.25); }
-  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 130px; }
 
   /* Check-in */
-  #checkin { text-align: center; }
-  #checkin h2 { font-size: clamp(1.6rem, 4vw, 2.6rem); margin: 18px 0 6px; }
-  #checkin p { color: var(--muted); margin: 0 0 22px; font-size: 1.1rem; }
-  #name {
-    width: min(420px, 100%); padding: 14px 16px; font-size: 1.1rem;
-    border: 2px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text);
-    margin-bottom: 22px; text-align: center;
+  #checkin {
+    text-align: center; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 18px 18px 14px; margin-bottom: 26px;
   }
-  #name:focus { outline: none; border-color: var(--plum); }
+  #checkin h2 { font-size: clamp(1.3rem, 3vw, 1.9rem); margin: 4px 0 4px; }
+  #checkin p { color: var(--muted); margin: 0 0 14px; font-size: 1rem; }
+  .fields { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 14px; }
+  .fields input {
+    width: min(340px, 100%); padding: 14px 16px; font-size: 1.1rem;
+    border: 2px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text);
+    text-align: center;
+  }
+  .fields input:focus { outline: none; border-color: var(--plum); }
+  .fields input.invalid { border-color: var(--error); }
+  #teamInfo { min-height: 1.3em; margin: -4px 0 12px; font-size: .95rem; color: var(--muted); }
+  #teamInfo.error { color: var(--error); font-weight: 600; }
   .choices {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
   }
   @media (max-width: 760px) { .choices { grid-template-columns: repeat(2, 1fr); } }
   .choice {
-    border: none; border-radius: 18px; padding: 34px 10px; color: #fff;
-    font-size: clamp(1.2rem, 3vw, 1.7rem); font-weight: 700;
+    border: none; border-radius: 16px; padding: 20px 10px; color: #fff;
+    font-size: clamp(1.1rem, 2.6vw, 1.5rem); font-weight: 700;
     box-shadow: 0 6px 18px rgba(40, 10, 70, .15); transition: transform .08s ease;
   }
   .choice small { display: block; font-weight: 500; font-size: .8rem; opacity: .85; margin-top: 6px; }
@@ -63,7 +71,7 @@
   .choice[data-cat="2"] { background: var(--y2); }
   .choice[data-cat="3"] { background: var(--y3); }
   .choice[data-cat="D"] { background: var(--doz); }
-  .hint { margin-top: 18px; font-size: .85rem; color: var(--muted); }
+  .hint { margin-top: 12px; font-size: .8rem; color: var(--muted); }
 
   /* Ergebnis */
   .overlay {
@@ -76,7 +84,7 @@
     box-shadow: 0 20px 60px rgba(0,0,0,.35);
   }
   .result-card .small { font-size: 1.1rem; opacity: .85; }
-  .result-card .team { font-size: clamp(2.6rem, 9vw, 4.6rem); font-weight: 800; margin: 8px 0; letter-spacing: .03em; }
+  .result-card .team { font-size: clamp(2.2rem, 8vw, 4rem); font-weight: 800; margin: 8px 0; letter-spacing: .03em; overflow-wrap: anywhere; }
   .result-card .sub { font-size: 1.05rem; opacity: .9; }
   .result-card button {
     margin-top: 22px; padding: 12px 26px; border-radius: 12px; border: 2px solid currentColor;
@@ -91,25 +99,54 @@
     background: var(--surface); color: var(--text);
   }
   .btn.primary { background: var(--plum); color: #fff; border-color: var(--plum); }
-  .btn.danger { color: #b3261e; border-color: #e7b9b5; }
+  .btn.danger { color: var(--error); border-color: #e7b9b5; }
   .summary { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
   .pill { padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: .9rem; }
   .pill b { margin-left: 4px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
-  .group { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-  .group-head { padding: 10px 14px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  .group {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    cursor: pointer; text-align: left; padding: 0; font: inherit; color: inherit;
+    display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch;
+  }
+  .group:hover { border-color: var(--plum); }
+  .group.full { cursor: default; }
+  .group.full .group-head { opacity: .75; }
+  .group.full:hover { border-color: var(--border); }
+  .group-head { padding: 10px 14px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .group-head span:first-child { overflow-wrap: anywhere; }
+  .group-head span:last-child { white-space: nowrap; }
   .group-body { padding: 10px 14px 14px; }
   .bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--plum-soft); margin-bottom: 10px; }
   .bar span { display: block; height: 100%; }
   .counts { font-size: .82rem; color: var(--muted); margin-bottom: 8px; }
   .members { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .members li { font-size: .82rem; padding: 3px 8px; border-radius: 999px; color: #fff; }
-  .section-title { margin: 26px 0 10px; font-size: 1.05rem; color: var(--muted); }
+  .members li { font-size: .82rem; padding: 3px 8px; border-radius: 999px; color: #fff; cursor: grab; user-select: none; }
+  .members li:active { cursor: grabbing; }
+  .members li.dragging { opacity: .35; }
+  .group.drop-ok { box-shadow: 0 0 0 3px var(--y1); border-color: var(--y1); }
+  .group.drop-bad { box-shadow: 0 0 0 3px var(--error); border-color: var(--error); }
+  .dropbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; gap: 14px; justify-content: center;
+    padding: 14px 16px; background: rgba(31, 21, 48, .92);
+  }
+  .dropzone {
+    flex: 0 1 320px; padding: 18px 12px; border-radius: 14px; border: 2px dashed rgba(255,255,255,.6);
+    color: #fff; text-align: center; font-weight: 600;
+  }
+  .dropzone.over { border-style: solid; background: rgba(255,255,255,.18); }
+  #dropDelete.over { background: var(--error); border-color: var(--error); }
+  #dropNew.over { background: var(--y1); border-color: var(--y1); }
+  #toast { min-height: 1.3em; margin: -8px 0 12px; font-size: .92rem; color: var(--muted); }
+  #toast.error { color: var(--error); font-weight: 600; }
+  .members li.latest { outline: 3px solid var(--text); outline-offset: 1px; }
+  .group.latest { box-shadow: 0 0 0 3px var(--plum); }
+  .empty { color: var(--muted); padding: 18px; text-align: center; border: 2px dashed var(--border); border-radius: 14px; }
 
   dialog { border: none; border-radius: 16px; padding: 22px; width: min(440px, 92vw); color: var(--text); background: var(--surface); }
   dialog::backdrop { background: rgba(20, 8, 35, .5); }
   dialog label { display: block; margin: 12px 0 4px; font-weight: 600; font-size: .92rem; }
-  dialog input, dialog select { width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border); font: inherit; }
+  dialog input { width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border); font: inherit; }
   dialog .help { font-size: .8rem; color: var(--muted); margin-top: 4px; }
   dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 </style>
@@ -121,7 +158,6 @@
     <div class="stats" id="headerStats"></div>
   </div>
   <nav>
-    <button class="ghost" id="btnView">Übersicht</button>
     <button class="ghost" id="btnSettings">Einstellungen</button>
   </nav>
 </header>
@@ -129,30 +165,37 @@
 <main>
   <section id="checkin">
     <h2>Willkommen am Zwätschgenabend!</h2>
-    <p>Wähle dein Studienjahr, dann bekommst du dein Team.</p>
-    <input id="name" type="text" placeholder="Vorname (optional)" autocomplete="off">
+    <p>Gib deinen Teamnamen ein oder wähle unten ein Team mit freien Plätzen, dann dein Studienjahr.</p>
+    <div class="fields">
+      <input id="name" type="text" placeholder="Vorname (optional)" autocomplete="off">
+      <input id="team" type="text" placeholder="Teamname" autocomplete="off" list="teamList" maxlength="40">
+      <datalist id="teamList"></datalist>
+    </div>
+    <div id="teamInfo"></div>
     <div class="choices">
       <button class="choice" data-cat="1">1. Jahr<small>Taste 1</small></button>
       <button class="choice" data-cat="2">2. Jahr<small>Taste 2</small></button>
       <button class="choice" data-cat="3">3. Jahr<small>Taste 3</small></button>
       <button class="choice" data-cat="D">Dozent:in<small>Taste D</small></button>
     </div>
-    <div class="hint">Die Teams sind nach den Farben des Widerstands-Farbcodes benannt. Tastenkürzel 1, 2, 3 und D funktionieren, solange nicht ins Namensfeld getippt wird.</div>
+    <div class="hint">Neuer Name gründet ein neues Team, ein bestehender Name tritt dem Team bei. Ein Klick auf ein Team in der Liste übernimmt den Namen. Personen lassen sich unten per Drag &amp; Drop verschieben oder löschen. Tastenkürzel 1, 2, 3 und D funktionieren, solange nicht in ein Feld getippt wird.</div>
   </section>
 
-  <section id="overview" class="hidden">
+  <section id="overview">
     <div class="toolbar">
-      <h2>Übersicht</h2>
+      <h2>Teams</h2>
       <button class="btn" id="btnUndo">Letzte Eingabe rückgängig</button>
-      <button class="btn" id="btnRebalance">Alle neu verteilen</button>
       <button class="btn" id="btnExport">CSV exportieren</button>
-      <button class="btn primary" id="btnBack">Zurück zum Check-in</button>
     </div>
     <div class="summary" id="summary"></div>
-    <div class="grid" id="studentGroups"></div>
-    <div class="section-title" id="dozTitle">Dozierenden-Teams</div>
-    <div class="grid" id="dozGroups"></div>
+    <div id="toast">Personen per Drag &amp; Drop in ein anderes Team ziehen, in ein neues Team oder in den Papierkorb.</div>
+    <div class="grid" id="groups"></div>
   </section>
+
+  <div class="dropbar hidden" id="dropbar">
+    <div class="dropzone" id="dropNew">＋ Neues Team</div>
+    <div class="dropzone" id="dropDelete">🗑 Löschen</div>
+  </div>
 </main>
 
 <div class="overlay hidden" id="result">
@@ -166,17 +209,9 @@
 
 <dialog id="settings">
   <h3 style="margin-top:0">Einstellungen</h3>
-  <label for="setExpected">Erwartete Studierende</label>
-  <input id="setExpected" type="number" min="1" step="1">
-  <div class="help">Daraus wird die Anzahl Teams berechnet. Kommen mehr Leute, entstehen automatisch weitere Teams.</div>
-  <label for="setSize">Zielgrösse pro Team</label>
+  <label for="setSize">Maximale Teamgrösse</label>
   <input id="setSize" type="number" min="2" max="12" step="1">
-  <label for="setDoz">Anzahl Dozierenden-Teams</label>
-  <select id="setDoz">
-    <option value="auto">Automatisch (ab 6 Dozierenden zwei Teams)</option>
-    <option value="1">1 Team</option>
-    <option value="2">2 Teams</option>
-  </select>
+  <div class="help">Ist ein Team voll, kann niemand mehr beitreten.</div>
   <label for="setTimeout">Ergebnis anzeigen für (Sekunden)</label>
   <input id="setTimeout" type="number" min="2" max="60" step="1">
   <div class="actions">
@@ -188,48 +223,47 @@
 
 <script>
 (() => {
-  const STORAGE_KEY = 'zwaetschgen-teams-v1';
+  const STORAGE_KEY = 'zwaetschgen-teams-v2';
   const CAT_LABEL = { '1': '1. Jahr', '2': '2. Jahr', '3': '3. Jahr', 'D': 'Dozent:in' };
   const CAT_COLOR = { '1': 'var(--y1)', '2': 'var(--y2)', '3': 'var(--y3)', 'D': 'var(--doz)' };
-  // Teamnamen nach Widerstands-Farbcode (Ziffer 0-9), danach Gold/Silber, dann nummeriert
-  const TEAMS = [
-    { name: 'Schwarz', bg: '#1d1d1f', fg: '#ffffff', code: 0 },
-    { name: 'Braun',   bg: '#7b4a2a', fg: '#ffffff', code: 1 },
-    { name: 'Rot',     bg: '#d62828', fg: '#ffffff', code: 2 },
-    { name: 'Orange',  bg: '#f77f00', fg: '#1d1d1f', code: 3 },
-    { name: 'Gelb',    bg: '#f2c200', fg: '#1d1d1f', code: 4 },
-    { name: 'Grün',    bg: '#2a9d55', fg: '#ffffff', code: 5 },
-    { name: 'Blau',    bg: '#1f6fd1', fg: '#ffffff', code: 6 },
-    { name: 'Violett', bg: '#7b3fb3', fg: '#ffffff', code: 7 },
-    { name: 'Grau',    bg: '#8a8a8a', fg: '#1d1d1f', code: 8 },
-    { name: 'Weiss',   bg: '#f5f5f5', fg: '#1d1d1f', code: 9 },
-    { name: 'Gold',    bg: '#c9a227', fg: '#1d1d1f', code: null },
-    { name: 'Silber',  bg: '#c0c0c8', fg: '#1d1d1f', code: null },
+  // Teamfarben nach Widerstands-Farbcode, in der Reihenfolge, in der die Teams entstehen
+  const COLORS = [
+    { bg: '#1d1d1f', fg: '#ffffff' },  // Schwarz
+    { bg: '#7b4a2a', fg: '#ffffff' },  // Braun
+    { bg: '#d62828', fg: '#ffffff' },  // Rot
+    { bg: '#f77f00', fg: '#1d1d1f' },  // Orange
+    { bg: '#f2c200', fg: '#1d1d1f' },  // Gelb
+    { bg: '#2a9d55', fg: '#ffffff' },  // Grün
+    { bg: '#1f6fd1', fg: '#ffffff' },  // Blau
+    { bg: '#7b3fb3', fg: '#ffffff' },  // Violett
+    { bg: '#8a8a8a', fg: '#1d1d1f' },  // Grau
+    { bg: '#f5f5f5', fg: '#1d1d1f' },  // Weiss
+    { bg: '#c9a227', fg: '#1d1d1f' },  // Gold
+    { bg: '#c0c0c8', fg: '#1d1d1f' },  // Silber
   ];
-  const DOZ_TEAMS = [
-    { name: 'Dozierende A', bg: '#5b2a86', fg: '#ffffff' },
-    { name: 'Dozierende B', bg: '#3c1a5b', fg: '#ffffff' },
-  ];
-
-  function teamInfo(i) {
-    if (i < TEAMS.length) return TEAMS[i];
-    const hue = (i * 47) % 360;
-    return { name: 'Team ' + (i + 1), bg: `hsl(${hue} 55% 45%)`, fg: '#ffffff', code: null };
+  function colorOf(i) {
+    if (i < COLORS.length) return COLORS[i];
+    return { bg: `hsl(${(i * 47) % 360} 55% 45%)`, fg: '#ffffff' };
   }
 
   // ---------- Zustand ----------
   const defaultState = () => ({
-    settings: { expected: 50, size: 5, doz: 'auto', timeout: 8 },
-    groupCount: null,   // Anzahl Studierenden-Teams, wird beim ersten Check-in fixiert
-    people: [],         // { id, name, cat, group }  group: Zahl (Studis) oder 'D0'/'D1'
+    settings: { size: 5, timeout: 8 },
+    teams: [],    // { id, name }  Reihenfolge = Gründung
+    people: [],   // { id, name, cat, team }
     nextId: 1,
+    nextTeamId: 1,
   });
   let state = load();
 
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return Object.assign(defaultState(), JSON.parse(raw));
+      if (raw) {
+        const s = Object.assign(defaultState(), JSON.parse(raw));
+        s.settings = Object.assign(defaultState().settings, s.settings);
+        return s;
+      }
     } catch (e) { /* Speicher nicht verfügbar */ }
     return defaultState();
   }
@@ -237,119 +271,72 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignorieren */ }
   }
 
-  const rand = () => Math.random();
-  function shuffle(a) {
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(rand() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
+  const norm = s => s.trim().replace(/\s+/g, ' ');
+  const key = s => norm(s).toLocaleLowerCase('de-CH');
+  const findTeam = name => state.teams.find(t => key(t.name) === key(name));
+  const membersOf = id => state.people.filter(p => p.team === id);
+  const teamIndex = id => state.teams.findIndex(t => t.id === id);
+  const freeSpots = t => state.settings.size - membersOf(t.id).length;
+
+  const nameEl = document.getElementById('name');
+  const teamEl = document.getElementById('team');
+  const infoEl = document.getElementById('teamInfo');
+
+  // Zeigt unter den Feldern an, was mit dem eingegebenen Teamnamen passiert
+  function updateTeamInfo() {
+    const v = norm(teamEl.value);
+    infoEl.classList.remove('error');
+    teamEl.classList.remove('invalid');
+    if (!v) { infoEl.textContent = ''; return; }
+    const t = findTeam(v);
+    if (!t) { infoEl.textContent = `Neues Team «${v}» wird gegründet.`; return; }
+    const free = freeSpots(t);
+    if (free <= 0) {
+      infoEl.textContent = `Team «${t.name}» ist voll (${state.settings.size}/${state.settings.size}).`;
+      infoEl.classList.add('error');
+      teamEl.classList.add('invalid');
+    } else {
+      infoEl.textContent = `Du trittst Team «${t.name}» bei, noch ${free} ${free === 1 ? 'Platz' : 'Plätze'} frei.`;
     }
-    return a;
   }
-
-  const students = () => state.people.filter(p => p.cat !== 'D');
-  const lecturers = () => state.people.filter(p => p.cat === 'D');
-
-  function initialGroupCount() {
-    const { expected, size } = state.settings;
-    return Math.max(1, Math.round(expected / size));
-  }
-
-  function dozGroupCount(nDoz) {
-    const s = state.settings.doz;
-    if (s === '1') return 1;
-    if (s === '2') return 2;
-    return nDoz >= 6 ? 2 : 1;
-  }
-
-  // ---------- Live-Zuteilung ----------
-  // Studierende: Team mit den wenigsten Personen desselben Jahrgangs,
-  // bei Gleichstand das kleinste Team, sonst Zufall.
-  function assignStudent(cat) {
-    if (state.groupCount == null) state.groupCount = initialGroupCount();
-    // Mehr Leute als erwartet: frühzeitig ein neues Team eröffnen, damit es sich
-    // mit den nächsten Ankünften gemischt füllt (statt nur mit Nachzüglern)
-    const size = state.settings.size;
-    while (students().length + 1 > (state.groupCount + 0.5) * size) state.groupCount++;
-    const n = state.groupCount;
-    const total = Array(n).fill(0), same = Array(n).fill(0);
-    for (const p of students()) {
-      total[p.group]++;
-      if (p.cat === cat) same[p.group]++;
-    }
-    // Sicherheitsnetz: alle Teams voll, dann neues Team eröffnen
-    const max = size + 1;
-    if (total.every(t => t >= max)) {
-      state.groupCount++;
-      return state.groupCount - 1;
-    }
-    const candidates = [];
-    for (let g = 0; g < n; g++) {
-      if (total[g] >= max) continue;
-      candidates.push({ g, key: [same[g], total[g], rand()] });
-    }
-    candidates.sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1] || a.key[2] - b.key[2]);
-    return candidates[0].g;
-  }
-
-  function assignLecturer() {
-    const k = dozGroupCount(lecturers().length + 1);
-    const total = Array(k).fill(0);
-    for (const p of lecturers()) {
-      const idx = Number(String(p.group).slice(1));
-      if (idx < k) total[idx]++;
-    }
-    let best = 0;
-    for (let i = 1; i < k; i++) if (total[i] < total[best] || (total[i] === total[best] && rand() < .5)) best = i;
-    return 'D' + best;
+  function showError(msg) {
+    infoEl.textContent = msg;
+    infoEl.classList.add('error');
+    teamEl.classList.add('invalid');
+    teamEl.focus();
   }
 
   function checkIn(cat) {
-    const nameEl = document.getElementById('name');
-    const name = nameEl.value.trim();
-    const group = cat === 'D' ? assignLecturer() : assignStudent(cat);
-    const person = { id: state.nextId++, name, cat, group };
+    const teamName = norm(teamEl.value);
+    if (!teamName) { showError('Bitte zuerst einen Teamnamen eingeben oder unten ein Team wählen.'); return; }
+    let t = findTeam(teamName);
+    if (t && freeSpots(t) <= 0) { showError(`Team «${t.name}» ist voll. Bitte ein anderes Team wählen.`); return; }
+    if (!t) {
+      t = { id: state.nextTeamId++, name: teamName };
+      state.teams.push(t);
+    }
+    const person = { id: state.nextId++, name: norm(nameEl.value), cat, team: t.id };
     state.people.push(person);
     save();
     nameEl.value = '';
-    showResult(person);
-    render();
-  }
-
-  // ---------- Komplett neu verteilen ----------
-  // Pro Jahrgang mischen und reihum auf die Teams verteilen.
-  // Der Zeiger läuft über die Jahrgänge weiter, so bleiben Grösse und Mix ausgeglichen.
-  function rebalance() {
-    const studs = students();
-    const n = Math.max(1, Math.round(studs.length / state.settings.size));
-    state.groupCount = n;
-    let ptr = Math.floor(rand() * n);
-    for (const cat of shuffle(['1', '2', '3'])) {
-      for (const p of shuffle(studs.filter(s => s.cat === cat))) {
-        p.group = ptr % n;
-        ptr++;
-      }
-    }
-    const docs = shuffle(lecturers());
-    const k = dozGroupCount(docs.length);
-    docs.forEach((p, i) => { p.group = 'D' + (i % k); });
-    save();
+    teamEl.value = '';
+    updateTeamInfo();
+    showResult(person, t);
     render();
   }
 
   // ---------- Anzeige ----------
   let resultTimer = null;
-  function showResult(p) {
-    const t = p.cat === 'D' ? DOZ_TEAMS[Number(p.group.slice(1))] : teamInfo(p.group);
+  function showResult(p, t) {
+    const c = colorOf(teamIndex(t.id));
     const card = document.getElementById('resultCard');
-    card.style.background = t.bg;
-    card.style.color = t.fg;
+    card.style.background = c.bg;
+    card.style.color = c.fg;
     document.getElementById('resultHello').textContent = (p.name ? p.name + ', du' : 'Du') + ' spielst im Team';
     document.getElementById('resultTeam').textContent = t.name.toUpperCase();
-    let sub;
-    if (p.cat === 'D') sub = 'Viel Glück gegen die Studierenden!';
-    else if (t.code != null) sub = `Team ${p.group + 1} · Farbcode-Ziffer ${t.code}`;
-    else sub = `Team ${p.group + 1}`;
-    document.getElementById('resultSub').textContent = sub;
+    const n = membersOf(t.id).length, size = state.settings.size;
+    document.getElementById('resultSub').textContent =
+      n >= size ? `Team komplett (${n}/${size})` : `${n} von ${size} Plätzen belegt`;
     document.getElementById('result').classList.remove('hidden');
     clearTimeout(resultTimer);
     resultTimer = setTimeout(hideResult, state.settings.timeout * 1000);
@@ -358,69 +345,162 @@
     document.getElementById('result').classList.add('hidden');
   }
 
-  function groupCard(t, members, labelExtra) {
-    const div = document.createElement('div');
-    div.className = 'group';
+  function groupCard(t, idx, lastId) {
+    const members = membersOf(t.id);
+    const size = state.settings.size;
+    const full = members.length >= size;
+    const c = colorOf(idx);
+    const el = document.createElement('div');
+    el.className = 'group' + (full ? ' full' : '');
+    el.title = full ? 'Team ist voll' : 'Klicken, um diesem Team beizutreten';
     const counts = { '1': 0, '2': 0, '3': 0, 'D': 0 };
     members.forEach(m => counts[m.cat]++);
     const bar = members.length
-      ? ['1', '2', '3', 'D'].filter(c => counts[c]).map(c =>
-          `<span style="width:${counts[c] / members.length * 100}%;background:${CAT_COLOR[c]}"></span>`).join('')
+      ? ['1', '2', '3', 'D'].filter(k => counts[k]).map(k =>
+          `<span style="width:${counts[k] / size * 100}%;background:${CAT_COLOR[k]}"></span>`).join('')
       : '';
-    const countText = ['1', '2', '3'].map(c => `${c}.J: ${counts[c]}`).join(' · ') + (counts.D ? ` · Doz: ${counts.D}` : '');
-    div.innerHTML = `
-      <div class="group-head" style="background:${t.bg};color:${t.fg}">
-        <span>${t.name}${labelExtra || ''}</span><span>${members.length}</span>
+    const countText = ['1', '2', '3'].map(k => `${k}.J: ${counts[k]}`).join(' · ') + (counts.D ? ` · Doz: ${counts.D}` : '');
+    el.innerHTML = `
+      <div class="group-head" style="background:${c.bg};color:${c.fg}">
+        <span></span><span>${members.length}/${size}${full ? ' · voll' : ''}</span>
       </div>
       <div class="group-body">
         <div class="bar">${bar}</div>
         <div class="counts">${countText}</div>
         <ul class="members"></ul>
       </div>`;
-    const ul = div.querySelector('.members');
+    el.querySelector('.group-head span').textContent = t.name;
+    const ul = el.querySelector('.members');
     members.forEach(m => {
       const li = document.createElement('li');
       li.style.background = CAT_COLOR[m.cat];
       li.textContent = m.name || ('#' + m.id);
-      li.title = CAT_LABEL[m.cat];
+      li.title = CAT_LABEL[m.cat] + ' · ziehen zum Verschieben oder Löschen';
+      li.draggable = true;
+      li.addEventListener('dragstart', e => {
+        dragId = m.id;
+        e.dataTransfer.setData('text/plain', String(m.id));
+        e.dataTransfer.effectAllowed = 'move';
+        li.classList.add('dragging');
+        document.getElementById('dropbar').classList.remove('hidden');
+      });
+      li.addEventListener('dragend', endDrag);
+      li.addEventListener('click', e => e.stopPropagation());
+      if (m.id === lastId) { li.classList.add('latest'); el.classList.add('latest'); }
       ul.appendChild(li);
     });
-    return div;
+    // Ablegen auf diesem Team
+    el.addEventListener('dragover', e => {
+      if (dragId == null) return;
+      const p = state.people.find(x => x.id === dragId);
+      const ok = p && (p.team === t.id || membersOf(t.id).length < state.settings.size);
+      el.classList.toggle('drop-ok', ok);
+      el.classList.toggle('drop-bad', !ok);
+      if (ok) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
+    });
+    el.addEventListener('dragleave', e => { if (!el.contains(e.relatedTarget)) el.classList.remove('drop-ok', 'drop-bad'); });
+    el.addEventListener('drop', e => { e.preventDefault(); movePerson(dragId, t.id); endDrag(); });
+    if (!full) el.addEventListener('click', () => {
+      teamEl.value = t.name;
+      updateTeamInfo();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      nameEl.focus();
+    });
+    return el;
   }
 
   function render() {
-    const studs = students(), docs = lecturers();
+    const size = state.settings.size;
     const c = { '1': 0, '2': 0, '3': 0, 'D': 0 };
     state.people.forEach(p => c[p.cat]++);
-    const n = state.groupCount ?? initialGroupCount();
+    const open = state.teams.filter(t => freeSpots(t) > 0).length;
     document.getElementById('headerStats').textContent =
-      `${state.people.length} eingecheckt · ${n} Teams à ca. ${state.settings.size}`;
+      `${state.people.length} eingecheckt · ${state.teams.length} Teams (max. ${size}) · ${open} mit freien Plätzen`;
 
     document.getElementById('summary').innerHTML =
       ['1', '2', '3', 'D'].map(k => `<span class="pill" style="border-color:${CAT_COLOR[k]}">${CAT_LABEL[k]}<b>${c[k]}</b></span>`).join('') +
       `<span class="pill">Total<b>${state.people.length}</b></span>`;
 
-    const sg = document.getElementById('studentGroups');
-    sg.innerHTML = '';
-    for (let g = 0; g < n; g++) {
-      const t = teamInfo(g);
-      const extra = t.code != null ? ` (${t.code})` : '';
-      sg.appendChild(groupCard(t, studs.filter(p => p.group === g), extra));
+    const last = state.people[state.people.length - 1];
+    const grid = document.getElementById('groups');
+    grid.innerHTML = '';
+    if (state.teams.length === 0) {
+      grid.innerHTML = '<div class="empty">Noch keine Teams. Gib oben einen Teamnamen ein, um das erste Team zu gründen.</div>';
     }
+    state.teams.forEach((t, i) => grid.appendChild(groupCard(t, i, last ? last.id : null)));
 
-    const dg = document.getElementById('dozGroups');
-    dg.innerHTML = '';
-    const k = Math.max(dozGroupCount(docs.length), ...docs.map(p => Number(p.group.slice(1)) + 1), 1);
-    for (let i = 0; i < k; i++) dg.appendChild(groupCard(DOZ_TEAMS[i], docs.filter(p => p.group === 'D' + i)));
-    document.getElementById('dozTitle').classList.toggle('hidden', docs.length === 0);
+    // Vorschläge im Teamfeld: nur Teams mit freien Plätzen
+    const dl = document.getElementById('teamList');
+    dl.innerHTML = '';
+    state.teams.filter(t => freeSpots(t) > 0).forEach(t => {
+      const o = document.createElement('option');
+      o.value = t.name;
+      dl.appendChild(o);
+    });
+    updateTeamInfo();
   }
+
+  // ---------- Verschieben und Löschen ----------
+  let dragId = null;
+  const personLabel = p => p.name || ('#' + p.id);
+  function toast(msg, isError) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.toggle('error', !!isError);
+  }
+  function dropEmptyTeams() {
+    state.teams = state.teams.filter(t => membersOf(t.id).length > 0);
+  }
+  function movePerson(id, teamId) {
+    const p = state.people.find(x => x.id === id);
+    const t = state.teams.find(x => x.id === teamId);
+    if (!p || !t || p.team === teamId) return;
+    if (membersOf(teamId).length >= state.settings.size) { toast(`Team «${t.name}» ist voll.`, true); return; }
+    p.team = teamId;
+    dropEmptyTeams();
+    save(); render();
+    toast(`${personLabel(p)} ist jetzt im Team «${t.name}».`);
+  }
+  function deletePerson(id) {
+    const p = state.people.find(x => x.id === id);
+    if (!p) return;
+    if (!confirm(`${personLabel(p)} (${CAT_LABEL[p.cat]}) wirklich löschen?`)) return;
+    state.people = state.people.filter(x => x.id !== id);
+    dropEmptyTeams();
+    save(); render();
+    toast(`${personLabel(p)} wurde gelöscht.`);
+  }
+  function moveToNewTeam(id) {
+    const p = state.people.find(x => x.id === id);
+    if (!p) return;
+    const raw = prompt(`Neuer Teamname für ${personLabel(p)}:`);
+    if (raw == null) return;
+    const name = norm(raw).slice(0, 40);
+    if (!name) return;
+    const existing = findTeam(name);
+    if (existing) { movePerson(id, existing.id); return; }
+    const t = { id: state.nextTeamId++, name };
+    state.teams.push(t);
+    p.team = t.id;
+    dropEmptyTeams();
+    save(); render();
+    toast(`${personLabel(p)} hat das neue Team «${t.name}» gegründet.`);
+  }
+  function endDrag() {
+    dragId = null;
+    document.getElementById('dropbar').classList.add('hidden');
+    document.querySelectorAll('.drop-ok, .drop-bad, .over, .dragging').forEach(el => el.classList.remove('drop-ok', 'drop-bad', 'over', 'dragging'));
+  }
+  [['dropDelete', deletePerson], ['dropNew', moveToNewTeam]].forEach(([elId, fn]) => {
+    const z = document.getElementById(elId);
+    z.addEventListener('dragover', e => { if (dragId == null) return; e.preventDefault(); z.classList.add('over'); });
+    z.addEventListener('dragleave', () => z.classList.remove('over'));
+    z.addEventListener('drop', e => { e.preventDefault(); const id = dragId; endDrag(); fn(id); });
+  });
 
   function exportCsv() {
     const rows = [['Nr', 'Name', 'Kategorie', 'Team']];
-    state.people.forEach(p => {
-      const t = p.cat === 'D' ? DOZ_TEAMS[Number(p.group.slice(1))].name : teamInfo(p.group).name;
-      rows.push([p.id, p.name, CAT_LABEL[p.cat], t]);
-    });
+    state.teams.forEach(t => membersOf(t.id).forEach(p => rows.push([p.id, p.name, CAT_LABEL[p.cat], t.name])));
     const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -433,60 +513,38 @@
   document.querySelectorAll('.choice').forEach(b => b.addEventListener('click', () => checkIn(b.dataset.cat)));
   document.getElementById('resultOk').addEventListener('click', hideResult);
   document.getElementById('result').addEventListener('click', e => { if (e.target.id === 'result') hideResult(); });
+  teamEl.addEventListener('input', updateTeamInfo);
 
   document.addEventListener('keydown', e => {
-    if (e.target.tagName === 'INPUT' && !['Enter'].includes(e.key)) {
-      // In das Namensfeld darf normal getippt werden
-      return;
-    }
-    if (!document.getElementById('result').classList.contains('hidden')) { hideResult(); return; }
+    if (!document.getElementById('result').classList.contains('hidden')) { hideResult(); e.preventDefault(); return; }
+    if (e.target.tagName === 'INPUT') return;   // in die Felder darf normal getippt werden
     if (document.getElementById('settings').open) return;
-    if (!document.getElementById('overview').classList.contains('hidden')) return;
-    const key = e.key.toUpperCase();
-    if (['1', '2', '3', 'D'].includes(key)) checkIn(key);
+    const k = e.key.toUpperCase();
+    if (['1', '2', '3', 'D'].includes(k)) checkIn(k);
   });
-
-  const viewBtn = document.getElementById('btnView');
-  function showOverview(on) {
-    document.getElementById('overview').classList.toggle('hidden', !on);
-    document.getElementById('checkin').classList.toggle('hidden', on);
-    viewBtn.textContent = on ? 'Check-in' : 'Übersicht';
-    render();
-  }
-  viewBtn.addEventListener('click', () => showOverview(document.getElementById('overview').classList.contains('hidden')));
-  document.getElementById('btnBack').addEventListener('click', () => showOverview(false));
 
   document.getElementById('btnUndo').addEventListener('click', () => {
     const last = state.people[state.people.length - 1];
     if (!last) return;
-    if (!confirm(`Letzte Eingabe entfernen? (${last.name || '#' + last.id}, ${CAT_LABEL[last.cat]})`)) return;
+    const t = state.teams.find(x => x.id === last.team);
+    if (!confirm(`Letzte Eingabe entfernen? (${last.name || '#' + last.id}, ${CAT_LABEL[last.cat]}, Team «${t ? t.name : '?'}»)`)) return;
     state.people.pop();
+    dropEmptyTeams();   // leeres Team wieder entfernen
     save(); render();
-  });
-  document.getElementById('btnRebalance').addEventListener('click', () => {
-    if (!confirm('Alle Personen neu auf die Teams verteilen? Bereits genannte Teams ändern sich dabei.')) return;
-    rebalance();
   });
   document.getElementById('btnExport').addEventListener('click', exportCsv);
 
   const dlg = document.getElementById('settings');
   document.getElementById('btnSettings').addEventListener('click', () => {
-    const s = state.settings;
-    document.getElementById('setExpected').value = s.expected;
-    document.getElementById('setSize').value = s.size;
-    document.getElementById('setDoz').value = s.doz;
-    document.getElementById('setTimeout').value = s.timeout;
+    document.getElementById('setSize').value = state.settings.size;
+    document.getElementById('setTimeout').value = state.settings.timeout;
     dlg.showModal();
   });
   document.getElementById('btnCancel').addEventListener('click', () => dlg.close());
   document.getElementById('btnSave').addEventListener('click', () => {
     const s = state.settings;
-    s.expected = Math.max(1, parseInt(document.getElementById('setExpected').value, 10) || s.expected);
     s.size = Math.min(12, Math.max(2, parseInt(document.getElementById('setSize').value, 10) || s.size));
-    s.doz = document.getElementById('setDoz').value;
     s.timeout = Math.min(60, Math.max(2, parseInt(document.getElementById('setTimeout').value, 10) || s.timeout));
-    // Solange noch niemand eingecheckt ist, Teamanzahl neu berechnen
-    if (students().length === 0) state.groupCount = null;
     save(); render(); dlg.close();
   });
   document.getElementById('btnReset').addEventListener('click', () => {
